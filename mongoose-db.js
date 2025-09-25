@@ -45,14 +45,17 @@ console.log("Using Mongo URI " + mongoUri);
 mongoose.connect(mongoUri);
 
 User = mongoose.model('User');
-User.find({ username: 'admin@snyk.io' }).exec(function (err, users) {
+User.find({ username: 'admin@snyk.io' }).exec().then(users => {
   console.log(users);
   if (users.length === 0) {
     console.log('no admin');
-    new User({ username: 'admin@snyk.io', password: 'SuperSecretPassword' }).save(function (err, user, count) {
-      if (err) {
-        console.log('error saving admin user');
-      }
+    const adminPassword = process.env.ADMIN_PASSWORD || 'SuperSecretPassword';
+    new User({ username: 'admin@snyk.io', password: adminPassword }).save().then(user => {
+      console.log('admin user created');
+    }).catch(err => {
+      console.log('error saving admin user:', err);
     });
   }
+}).catch(err => {
+  console.log('error finding admin user:', err);
 });

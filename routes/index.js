@@ -23,28 +23,32 @@ exports.index = function (req, res, next) {
   Todo.
     find({}).
     sort('-updated_at').
-    exec(function (err, todos) {
-      if (err) return next(err);
-
+    exec().then(todos => {
       res.render('index', {
         title: 'Patch TODO List',
         subhead: 'Vulnerabilities at their best',
         todos: todos,
       });
+    }).catch(err => {
+      return next(err);
     });
 };
 
 exports.loginHandler = function (req, res, next) {
-  if (validator.isEmail(req.body.username)) {
-    User.find({ username: req.body.username, password: req.body.password }, function (err, users) {
-      if (users.length > 0) {
+  if (validator.isEmail(req.body.username) && typeof req.body.password === 'string') {
+    const username = validator.escape(req.body.username);
+    const password = req.body.password;
+    
+    User.findOne({ username: username, password: password }).then(user => {
+      if (user) {
         const redirectPage = req.body.redirectPage
         const session = req.session
-        const username = req.body.username
         return adminLoginSuccess(redirectPage, session, username, res)
       } else {
         return res.status(401).send()
       }
+    }).catch(err => {
+      return res.status(500).send();
     });
   } else {
     return res.status(401).send()
@@ -58,9 +62,14 @@ function adminLoginSuccess(redirectPage, session, username, res) {
   console.log(`User logged in: ${username}`)
 
   if (redirectPage) {
+    if (redirectPage.startsWith('/') && !redirectPage.startsWith('//')) {
       return res.redirect(redirectPage)
-  } else {
+    } else {
+      console.log('Invalid redirect page blocked: ' + redirectPage);
       return res.redirect('/admin')
+    }
+  } else {
+    return res.redirect('/admin')
   }
 }
 
@@ -150,21 +159,13 @@ function parse(todo) {
 }
 
 exports.create = function (req, res, next) {
-  // console.log('req.body: ' + JSON.stringify(req.body));
-
   var item = req.body.content;
   var imgRegex = /\!\[alt text\]\((http.*)\s\".*/;
   if (typeof (item) == 'string' && item.match(imgRegex)) {
     var url = item.match(imgRegex)[1];
     console.log('found img: ' + url);
-
-    exec('identify ' + url, function (err, stdout, stderr) {
-      console.log(err);
-      if (err !== null) {
-        console.log('Error (' + err + '):' + stderr);
-      }
-    });
-
+    
+    console.log('Image URL detected (exec removed for security): ' + url);
   } else {
     item = parse(item);
   }
@@ -172,18 +173,11 @@ exports.create = function (req, res, next) {
   new Todo({
     content: item,
     updated_at: Date.now(),
-  }).save(function (err, todo, count) {
-    if (err) return next(err);
-
-    /*
-    res.setHeader('Data', todo.content.toString('base64'));
-    res.redirect('/');
-    */
-
+  }).save().then(todo => {
     res.setHeader('Location', '/');
     res.status(302).send(todo.content.toString('base64'));
-
-    // res.redirect('/#' + todo.content.toString('base64'));
+  }).catch(err => {
+    return next(err);
   });
 };
 
@@ -204,14 +198,14 @@ exports.edit = function (req, res, next) {
   Todo.
     find({}).
     sort('-updated_at').
-    exec(function (err, todos) {
-      if (err) return next(err);
-
+    exec().then(todos => {
       res.render('edit', {
         title: 'TODO',
         todos: todos,
         current: req.params.id
       });
+    }).catch(err => {
+      return next(err);
     });
 };
 
@@ -254,11 +248,19 @@ exports.import = function (req, res, next) {
   if (importedFileType["mime"] === zipFileExt["mime"]) {
     var zip = AdmZip(importFile.data);
     var extracted_path = "/tmp/extracted_files";
+    
+    var zipEntries = zip.getEntries();
+    for (var entry of zipEntries) {
+      if (entry.entryName.includes('..') || entry.entryName.startsWith('/')) {
+        return res.status(400).send('Invalid zip file: path traversal detected');
+      }
+    }
+    
     zip.extractAllTo(extracted_path, true);
     data = "No backup.txt file found";
-    fs.readFile('backup.txt', 'ascii', function (err, data) {
+    fs.readFile(extracted_path + '/backup.txt', 'ascii', function (err, fileData) {
       if (!err) {
-        data = data;
+        data = fileData;
       }
     });
   } else {
@@ -340,15 +342,16 @@ exports.chat = {
     }
 
     const message = {
-      // Default message icon. Cen be overwritten by user.
       icon: '👋',
-    };
-
-    _.merge(message, req.body.message, {
       id: lastId++,
       timestamp: Date.now(),
       userName: user.name,
-    });
+    };
+
+    if (req.body.message && typeof req.body.message === 'object') {
+      if (req.body.message.text) message.text = req.body.message.text;
+      if (req.body.message.icon) message.icon = req.body.message.icon;
+    }
 
     messages.push(message);
     res.send({ ok: true });
