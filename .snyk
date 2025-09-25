@@ -1,0 +1,60 @@
+# Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.
+version: v1.25.1
+ignore:
+  # Dev-only dependencies - not deployed to production
+  SNYK-JS-KINDOF-537849:
+    - '*':
+        reason: Dev-only dependency used in testing tools (tap/nyc), not deployed to production
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-SETVALUE-1540541:
+    - '*':
+        reason: Dev-only dependency in testing infrastructure (nyc/micromatch), not deployed
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-SETVALUE-450213:
+    - '*':
+        reason: Dev-only dependency in testing infrastructure (nyc/micromatch), not deployed
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-ANSIREGEX-1583908:
+    - '*':
+        reason: Dev-only dependency in testing tools (nyc/yargs), not deployed to production
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-UNSETVALUE-2400660:
+    - '*':
+        reason: Dev-only dependency in testing infrastructure (nyc/micromatch), not deployed
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-MIXINDEEP-450212:
+    - '*':
+        reason: Dev-only dependency in testing infrastructure (nyc/micromatch), not deployed
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-MINIMIST-2429795:
+    - '*':
+        reason: Dev-only dependency in testing tools, not deployed to production
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-MINIMIST-559764:
+    - '*':
+        reason: Dev-only dependency in testing tools, not deployed to production
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-BRACEEXPANSION-9789073:
+    - '*':
+        reason: Dev-only dependency in testing tools (tap/glob), not deployed to production
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-INFLIGHT-6095116:
+    - '*':
+        reason: Dev-only dependency in testing tools (tap/glob), not deployed to production
+        expires: '2025-03-25T12:24:00.000Z'
+  
+  SNYK-JS-MINIMATCH-3050818:
+    - '*':
+        reason: Dev-only dependency in testing tools (tap/glob), not deployed to production
+        expires: '2025-03-25T12:24:00.000Z'
+
+patch: {}
