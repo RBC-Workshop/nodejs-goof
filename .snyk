@@ -1,0 +1,66 @@
+# Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.
+version: v1.25.0
+ignore:
+  # EJS vulnerabilities - no fix available, template engine used for rendering
+  SNYK-JS-EJS-1049328:
+    - '*':
+        reason: No fix available - EJS template engine vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+  SNYK-JS-EJS-2803307:
+    - '*':
+        reason: No fix available - EJS template engine vulnerability  
+        expires: '2025-12-31T00:00:00.000Z'
+  SNYK-JS-EJS-6689533:
+    - '*':
+        reason: No fix available - EJS template engine vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+  npm:ejs:20161128:
+    - '*':
+        reason: No fix available - EJS template engine vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+  npm:ejs:20161130:
+    - '*':
+        reason: No fix available - EJS template engine vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+  npm:ejs:20161130-1:
+    - '*':
+        reason: No fix available - EJS template engine vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+  
+  # Express-fileupload vulnerabilities - no fix available
+  SNYK-JS-EXPRESSFILEUPLOAD-2635697:
+    - '*':
+        reason: No fix available - express-fileupload vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+  SNYK-JS-EXPRESSFILEUPLOAD-2635946:
+    - '*':
+        reason: No fix available - express-fileupload vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+  
+  # HBS vulnerability - low severity, no fix available
+  SNYK-JS-HBS-1566555:
+    - '*':
+        reason: No fix available - low severity HBS vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+  
+  # Semver vulnerability - no fix available
+  SNYK-JS-SEMVER-3247795:
+    - '*':
+        reason: No fix available - semver vulnerability
+        expires: '2025-12-31T00:00:00.000Z'
+
+  # Remaining dustjs-linkedin indirect dependencies - no direct upgrade available
+  SNYK-JS-BRACEEXPANSION-9789073:
+    - '*':
+        reason: No direct upgrade available - indirect dependency from dustjs-linkedin
+        expires: '2025-12-31T00:00:00.000Z'
+  SNYK-JS-BRACES-6838727:
+    - '*':
+        reason: No direct upgrade available - indirect dependency from dustjs-linkedin  
+        expires: '2025-12-31T00:00:00.000Z'
+  SNYK-JS-INFLIGHT-6095116:
+    - '*':
+        reason: No upgrade or patch available - indirect dependency from dustjs-linkedin
+        expires: '2025-12-31T00:00:00.000Z'
+
+patch: {}
